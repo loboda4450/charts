@@ -3,7 +3,7 @@ name: dawarich
 description: A Helm chart for Dawarich
 
 type: application
-version: 0.1.12
+version: 0.1.13
 # renovate: image=freikin/dawarich
 appVersion: "1.24.0"
 
@@ -13,5 +13,5 @@ dependencies:
     version: 5.3.0
   - name: valkey
     condition: valkey.enabled
-    version: 1.0.0
+    version: 1.1.0
     repository: https://valkey.io/valkey-helm/
