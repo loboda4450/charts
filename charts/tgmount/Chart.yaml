@@ -3,10 +3,10 @@ name: tgmount
 description: A Helm chart for tgmount
 
 type: application
-version: 0.2.23
+version: 0.2.24
 appVersion: "latest"
 
 dependencies:
   - name: common
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.3.0
+    version: 5.4.0
