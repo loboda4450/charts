@@ -4,6 +4,6 @@ dependencies:
   version: 5.4.0
 - name: radicale
   repository: oci://ghcr.io/loboda4450/charts
-  version: 0.2.15
-digest: sha256:dac6d8a7919fb8d8bf471d28c7a55c09788b36e68a33c07ed4432f195f9621f3
-generated: "2026-12-09T09:42:01.53055522Z"
+  version: 0.2.16
+digest: sha256:4be7f7b676bc68f809bf0f66666d5b1c889ba6780b78d7724bc0e4590b936574
+generated: "2026-12-10T21:37:23.434844883Z"
