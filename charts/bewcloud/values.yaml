@@ -11,7 +11,7 @@ image:
 # # -- image pull policy
   pullPolicy: IfNotPresent
 # # -- image tag
-  tag: v4.25.0@sha256:db7676a0259b9e3b9e2d1d85fe849a215581af59a6a13007644945942e2cec66
+  tag: v4.26.0@sha256:cfb3bddc4fa6531c925f28675ce9f63045475710115bb8c36038685e9594532d
 
 radicale:
 # # -- Enable Radicale calendar server
