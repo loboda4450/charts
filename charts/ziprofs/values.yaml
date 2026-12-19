@@ -11,7 +11,7 @@ image:
 # # -- image pull policy
   pullPolicy: IfNotPresent
 # # -- image tag
-  tag: latest@sha256:a19079df5f95a3996704584b119de7e6a21e582242cb53f3c3adc51eb2b97b93
+  tag: latest@sha256:e9e1c455746051b351ba691e741769849d494adacdfed1f815fa60dfeed5e454
 
 args:
 # -- Override default command(s) to run
