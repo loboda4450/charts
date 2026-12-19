@@ -3,7 +3,7 @@ name: flaczkownia-dedup
 description: A Helm chart for Flaczkownia Deduplication service
 
 type: application
-version: 0.1.45
+version: 0.1.46
 appVersion: "latest"
 
 dependencies:
