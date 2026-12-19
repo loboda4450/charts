@@ -15,7 +15,7 @@ connector:
     # # -- image pull policy
     pullPolicy: IfNotPresent
     # # -- image tag
-    tag: latest@sha256:00434caf5ea04bc6f07969993e6c1a75d99c866f294cfefa06ac4cd9d1db905a
+    tag: latest@sha256:69d37300168a2ff84338edd5cb06c926a0afc5e626dc226ac8d7e0a410ba86ac
 # # -- mode of deduplicated view: copy|symlink|""|null
   viewMode: null
 # # -- port to listen on
@@ -42,6 +42,6 @@ dedup:
     # # -- image pull policy
     pullPolicy: IfNotPresent
     # # -- image tag
-    tag: latest@sha256:00434caf5ea04bc6f07969993e6c1a75d99c866f294cfefa06ac4cd9d1db905a
+    tag: latest@sha256:69d37300168a2ff84338edd5cb06c926a0afc5e626dc226ac8d7e0a410ba86ac
   replicas: 1
 
