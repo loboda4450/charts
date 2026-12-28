@@ -1,9 +1,9 @@
 dependencies:
 - name: common
   repository: https://bjw-s-labs.github.io/helm-charts
-  version: 5.5.1
+  version: 5.5.2
 - name: radicale
   repository: oci://ghcr.io/loboda4450/charts
   version: 0.2.18
-digest: sha256:9c40d4351cc351995a4207d4155ba65e01cabc59577c5eeb8f2159b4ccf81d97
-generated: "2026-12-28T08:36:56.645321869Z"
+digest: sha256:eaef2152dbf781ffefccdfa5582f7803e4319ca498d0d56266bdea9ecb6241a0
+generated: "2026-12-28T10:39:57.192535798Z"
