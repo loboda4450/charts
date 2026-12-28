@@ -3,11 +3,11 @@ name: radicale
 description: A Helm chart for Radicale
 
 type: application
-version: 0.2.17
+version: 0.2.18
 # renovate: image=tomsquest/docker-radicale
 appVersion: "3.9.4.0"
 
 dependencies:
   - name: common
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.4.0
+    version: 5.5.1
