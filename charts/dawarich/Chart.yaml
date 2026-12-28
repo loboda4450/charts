@@ -3,14 +3,14 @@ name: dawarich
 description: A Helm chart for Dawarich
 
 type: application
-version: 0.1.19
+version: 0.1.20
 # renovate: image=freikin/dawarich
 appVersion: "1.26.5"
 
 dependencies:
   - name: common
     repository: https://bjw-s-labs.github.io/helm-charts
-    version: 5.4.0
+    version: 5.5.1
   - name: valkey
     condition: valkey.enabled
     version: 1.1.1
