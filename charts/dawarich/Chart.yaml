@@ -3,9 +3,9 @@ name: dawarich
 description: A Helm chart for Dawarich
 
 type: application
-version: 0.1.21
+version: 0.1.22
 # renovate: image=freikin/dawarich
-appVersion: "1.26.5"
+appVersion: "1.26.6"
 
 dependencies:
   - name: common
