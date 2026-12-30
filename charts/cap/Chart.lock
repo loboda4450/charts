@@ -1,0 +1,9 @@
+dependencies:
+- name: common
+  repository: https://bjw-s-labs.github.io/helm-charts
+  version: 5.5.2
+- name: valkey
+  repository: https://valkey.io/valkey-helm/
+  version: 1.1.1
+digest: sha256:7416e389a34ae3a0c1ff05bfdcad6231976e65e7cc7c85b66b9808d95a99a4e1
+generated: "2026-12-30T08:41:41.38246715+01:00"

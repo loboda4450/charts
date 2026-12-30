@@ -1,0 +1,19 @@
+apiVersion: v2
+name: cap
+description: Privacy-first, self-hosted proof-of-work CAPTCHA (capd server)
+type: application
+version: 0.1.0
+# renovate: image=tiago2/cap
+appVersion: 4.3.0
+kubeVersion: ">=1.22.0-0"
+dependencies:
+  - name: common
+    repository: https://bjw-s-labs.github.io/helm-charts
+    version: 5.5.2
+  - name: valkey
+    condition: valkey.enabled
+    repository: https://valkey.io/valkey-helm/
+    version: 1.1.1
+sources:
+  - https://github.com/tiagozip/cap
+  - https://trycap.dev

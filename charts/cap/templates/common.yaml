@@ -1,0 +1,160 @@
+{{/* Preprocess values and prepare config */}}
+{{- define "cap.preprocess" -}}
+{{- $secret := .Values.secret | default dict -}}
+{{- $admin := $secret.admin | default dict -}}
+{{- $valkey := .Values.valkey | default dict -}}
+{{- $external := .Values.externalValkey | default dict -}}
+{{- $valkeyName := $valkey.nameOverride | default "valkey" -}}
+{{- $valkeyHost := $valkey.fullnameOverride | default (ternary .Release.Name (printf "%s-%s" .Release.Name $valkeyName) (contains $valkeyName .Release.Name)) | trunc 63 | trimSuffix "-" -}}
+{{- $clickhouse := $secret.clickhouse | default dict -}}
+
+{{- if and $admin.existingSecret $admin.key }}
+  {{- fail "secret.admin: cannot set both key and existingSecret." }}
+{{- end }}
+{{- if and $clickhouse.existingSecret $clickhouse.url }}
+  {{- fail "secret.clickhouse: cannot set both url and existingSecret." }}
+{{- end }}
+{{- if and $valkey.enabled (or $external.url $external.existingSecret) }}
+  {{- fail "valkey.enabled is true, so externalValkey must be empty." }}
+{{- end }}
+{{- if and (not $valkey.enabled) (not (or $external.url $external.existingSecret)) }}
+  {{- fail "capd requires Valkey: enable valkey.enabled or set externalValkey.url / externalValkey.existingSecret." }}
+{{- end }}
+{{- if and $external.existingSecret $external.url }}
+  {{- fail "externalValkey: cannot set both url and existingSecret." }}
+{{- end }}
+{{- if and (hasKey .Values.env "ADMIN_KEY") }}
+  {{- fail "Do not set ADMIN_KEY in env, use secret.admin instead." }}
+{{- end }}
+
+secrets:
+  {{- if not $admin.existingSecret }}
+  admin:
+    suffix: admin
+    stringData:
+      ADMIN_KEY: {{ required "secret.admin.key or secret.admin.existingSecret is required" $admin.key | quote }}
+  {{- end }}
+  {{- if and (not $valkey.enabled) $external.url }}
+  valkey:
+    suffix: valkey
+    stringData:
+      VALKEY_URL: {{ $external.url | quote }}
+  {{- end }}
+  {{- if $clickhouse.url }}
+  clickhouse:
+    suffix: clickhouse
+    stringData:
+      CLICKHOUSE_URL: {{ $clickhouse.url | quote }}
+  {{- end }}
+
+configMaps:
+  {{- if .Values.settings }}
+  settings:
+    suffix: settings
+    data:
+      settings.json: |
+        {{- dict "cap" "settings" "version" 1 "settings" .Values.settings | toPrettyJson | nindent 8 }}
+  {{- end }}
+
+persistence:
+  {{- if .Values.settings }}
+  settings:
+    type: configMap
+    identifier: settings
+    advancedMounts:
+      cap:
+        cap:
+          - path: /etc/cap/settings.json
+            subPath: settings.json
+            readOnly: true
+  {{- end }}
+
+service:
+  http:
+    type: ClusterIP
+    controller: cap
+    ports:
+      http:
+        port: {{ .Values.port | default 3000 }}
+
+controllers:
+  cap:
+    # capd keeps DuckDB on local disk, which supports a single writer
+    type: statefulset
+    replicas: 1
+    pod:
+      {{- with .Values.podSecurityContext }}
+      securityContext:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+    containers:
+      cap:
+        image:
+          {{- toYaml .Values.image | nindent 10 }}
+        {{- with .Values.securityContext }}
+        securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        env:
+          PORT: {{ .Values.port | default 3000 | quote }}
+          {{- if $valkey.enabled }}
+          VALKEY_URL: redis://{{ $valkeyHost }}:{{ dig "service" "port" 6379 $valkey }}
+          {{- end }}
+          {{- if .Values.settings }}
+          CAP_SETTINGS_FILE: /etc/cap/settings.json
+          {{- end }}
+          {{- range $key, $value := .Values.env }}
+          {{ $key }}: {{ $value | quote }}
+          {{- end }}
+        envFrom:
+          - secretRef:
+              {{- if $admin.existingSecret }}
+              name: {{ $admin.existingSecret }}
+              {{- else }}
+              identifier: admin
+              {{- end }}
+          {{- if not $valkey.enabled }}
+          - secretRef:
+              {{- if $external.existingSecret }}
+              name: {{ $external.existingSecret }}
+              {{- else }}
+              identifier: valkey
+              {{- end }}
+          {{- end }}
+          {{- if or $clickhouse.url $clickhouse.existingSecret }}
+          - secretRef:
+              {{- if $clickhouse.existingSecret }}
+              name: {{ $clickhouse.existingSecret }}
+              {{- else }}
+              identifier: clickhouse
+              {{- end }}
+          {{- end }}
+        probes:
+          liveness: &probe
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: {{ .Values.port | default 3000 }}
+              initialDelaySeconds: 0
+              failureThreshold: 3
+              periodSeconds: 10
+              timeoutSeconds: 5
+          readiness: *probe
+          startup:
+            enabled: true
+            custom: true
+            spec:
+              httpGet:
+                path: /health
+                port: {{ .Values.port | default 3000 }}
+              failureThreshold: 30
+              periodSeconds: 5
+              timeoutSeconds: 5
+{{- end -}}
+
+{{- $_ := merge .Values (include "cap.preprocess" . | fromYaml) -}}
+
+{{/* Render the templates */}}
+{{- include "bjw-s.common.loader.all" . }}

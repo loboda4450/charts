@@ -1,0 +1,146 @@
+#
+# IMPORTANT NOTE
+#
+# This chart inherits from our common library chart. You can check the default values/options here:
+# https://github.com/bjw-s/helm-charts/blob/main/charts/library/common/values.yaml
+#
+
+image:
+# # -- image repository
+  repository: tiago2/cap
+# # -- image pull policy
+  pullPolicy: IfNotPresent
+# # -- image tag
+  tag: 4.3.0@sha256:e230fdfba0d3d29213839b717fe1358a896e6c613d4c0ba5a749f60b6dc1b1ce
+
+# # -- Port capd listens on
+port: 3000
+
+secret:
+# # [[ref]](https://trycap.dev/guide/capd/options)
+# # -- Dashboard / admin API password (min. 12 characters, 32+ recommended: `openssl rand -hex 24`), required
+# # A) admin:
+# #      key: <output of openssl rand -hex 24>
+# # B) admin:
+# #      # Note, that this secret must contain the following key: ADMIN_KEY
+# #      existingSecret: cap-admin
+  admin: {}
+# # -- Store analytics events in an external ClickHouse instead of the built-in DuckDB (optional)
+# # A) clickhouse:
+# #      url: http://cap:password@clickhouse:8123/cap
+# # B) clickhouse:
+# #      # Note, that this secret must contain the following key: CLICKHOUSE_URL
+# #      existingSecret: cap-clickhouse
+  clickhouse: {}
+
+# # -- capd requires Valkey (or Redis). By default the Valkey subchart is deployed,
+# #    all of its options are available here:
+# #    [[ref]](https://github.com/valkey-io/valkey-helm/blob/main/valkey/values.yaml)
+valkey:
+  enabled: true
+  persistence:
+    enabled: true
+    size: 1Gi
+  extraConfig: |
+    appendonly yes
+    appendfsync everysec
+    save 60 1
+    maxmemory-policy noeviction
+    hash-max-listpack-value 128
+    loglevel warning
+
+# # -- ...or point to an external one by setting valkey.enabled to false and using one of:
+# # A) externalValkey:
+# #      url: redis://valkey.example.com:6379
+# # B) externalValkey:
+# #      # Note, that this secret must contain the following key: VALKEY_URL
+# #      existingSecret: cap-valkey
+externalValkey: {}
+
+# # -- Additional environment variables
+# #    [[ref]](https://trycap.dev/guide/capd/options#environment-variables)
+# #    e.g. ANALYTICS: duckdb|clickhouse|redis|off, CAP_UPDATE_CHECK: "false", REDIS_PREFIX: cap
+env: {}
+
+# # -- Instance settings applied on every start (mounted as a settings file)
+# #    [[ref]](https://trycap.dev/guide/capd/options#settings-file)
+settings: {}
+#   ratelimit:
+#     max: 60
+#     duration: 5000
+#   headers:
+#     ipHeader: X-Real-IP
+#   analytics:
+#     retentionDays: 90
+
+podSecurityContext:
+  fsGroup: 1000
+  fsGroupChangePolicy: OnRootMismatch
+
+securityContext:
+  runAsNonRoot: true
+  allowPrivilegeEscalation: false
+  runAsUser: 1000
+  runAsGroup: 1000
+  capabilities:
+    drop:
+      - ALL
+
+persistence:
+# # -- Further configuration options are available here
+# #    [[ref]](https://github.com/bjw-s-labs/helm-charts/blob/common-5.2.1/charts/library/common/values.yaml#L728)
+  data:
+    accessMode: ReadWriteOnce
+    size: 5Gi
+#   # storageClass: ""
+    advancedMounts:
+      cap:
+        cap:
+          - path: /usr/src/app/data
+            readOnly: false
+
+ingress:
+# # -- Further ingress configuration options are available here
+# #    [[ref]](https://github.com/bjw-s-labs/helm-charts/blob/common-5.2.1/charts/library/common/values.yaml#L585)
+  cap:
+    enabled: false
+#   # ingressClassName: nginx-public
+#   # annotations:
+#   #   cert-manager.io/cluster-issuer: letsencrypt-http01
+    hosts: []
+#   #   - host: cap.example.com
+#   #     paths:
+#   #       - path: /
+#   #         service:
+#   #           identifier: http
+#   #           port: http
+    tls: []
+#   #   - secretName: cap-cert
+#   #     hosts:
+#   #       - cap.example.com
+
+route:
+# # -- Further Gateway API route configuration options are available here
+# #    [[ref]](https://github.com/bjw-s-labs/helm-charts/blob/common-5.2.1/charts/library/common/values.yaml#L2088)
+  cap:
+    enabled: false
+#   # kind: HTTPRoute
+#   # hostnames:
+#   #   - cap.example.com
+#   # parentRefs:
+#   #   - identifier: cap
+#   #     sectionName: http
+#   # Rules default to routing to the cap service.
+
+listenerSets:
+# # -- Further Gateway API ListenerSet configuration options are available here
+# #    [[ref]](https://github.com/bjw-s-labs/helm-charts/blob/common-5.2.1/charts/library/common/values.yaml#L2133)
+  cap:
+    enabled: false
+#   # parentRef:
+#   #   name: gateway
+#   #   namespace: gateway-system
+#   # listeners:
+#   #   - name: http
+#   #     port: 80
+#   #     protocol: HTTP
