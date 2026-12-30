@@ -1,6 +1,16 @@
 {{/* Preprocess values and prepare config file */}}
 {{- define "navidrome.preprocess" -}}
 
+{{- $pluginsEnabled := not (empty .Values.plugins.items) }}
+{{- $pluginsDir := "/plugins" }}
+{{- if $pluginsEnabled }}
+  {{- $_ := set .Values "config" (.Values.config | default dict) }}
+  {{- $pluginsConfig := .Values.config.Plugins | default dict }}
+  {{- $_ := set $pluginsConfig "Folder" ($pluginsConfig.Folder | default $pluginsDir) }}
+  {{- $_ := set .Values.config "Plugins" $pluginsConfig }}
+  {{- $pluginsDir = $pluginsConfig.Folder }}
+{{- end }}
+
 {{ if .Values.secret }}
 secrets:
   {{- if and (hasKey (.Values.secret) "lastfm") (not (empty .Values.secret.lastfm)) }}
@@ -44,6 +54,18 @@ configMaps:
   {{- end }}
 
 persistence:
+  {{- if $pluginsEnabled }}
+  plugins:
+    type: emptyDir
+    advancedMounts:
+      navidrome:
+        navidrome:
+          - path: {{ $pluginsDir }}
+            readOnly: true
+        fetch-plugins:
+          - path: {{ $pluginsDir }}
+            readOnly: false
+  {{- end }}
   {{- if .Values.config }}
   config:
     type: configMap
@@ -72,6 +94,34 @@ controllers:
       securityContext:
         {{- toYaml . | nindent 8 }}
       {{- end }}
+    {{- if $pluginsEnabled }}
+    initContainers:
+      fetch-plugins:
+        image:
+          {{- toYaml .Values.plugins.image | nindent 10 }}
+        {{- with .Values.securityContext }}
+        securityContext:
+          {{- toYaml . | nindent 10 }}
+        {{- end }}
+        env:
+          PLUGINS_DIR: {{ $pluginsDir | quote }}
+        command:
+          - sh
+          - -c
+          - |
+            set -eu
+            while [ "$#" -gt 0 ]; do
+              curl -fsSL --retry 3 -o "$PLUGINS_DIR/$2" "$1"
+              if [ -n "$3" ]; then
+                echo "$3  $PLUGINS_DIR/$2" | sha256sum -c -
+              fi
+              shift 3
+            done
+          - sh
+          {{- range (include "navidrome.pluginArgs" . | fromJsonArray) }}
+          - {{ . | quote }}
+          {{- end }}
+    {{- end }}
     containers:
       navidrome:
         image:

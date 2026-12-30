@@ -35,6 +35,31 @@ secret:
 # #      existing_secret: super_secret_existing_prometheus_secret
 
 
+plugins:
+# # -- Navidrome plugins (.ndp) are downloaded by an init container into a dedicated volume mounted
+# #    read-only at /plugins and `config.Plugins.Folder` is set to it (unless you override it).
+# #    Enabling, configuring and granting users/libraries to plugins is stored in Navidrome's database,
+# #    so do it in the web UI or with the `navidrome plugin` CLI.
+# #    [[ref]](https://www.navidrome.org/docs/usage/features/plugins/)
+  image:
+    repository: docker.io/curlimages/curl
+    pullPolicy: IfNotPresent
+    tag: 8.24.0@sha256:7e4453d5b75226300a567e6b7b865d8c0da503d1550bbf5cd57849d69c8d9d4c
+  items: []
+#   # -- `url` is required, `name` defaults to the url's file name and has to end with .ndp,
+#   #    `sha256` is optional but recommended
+#   # - url: https://github.com/example/navidrome-plugin/releases/download/v1.0.0/example.ndp
+#   #   name: example.ndp
+#   #   sha256: 0000000000000000000000000000000000000000000000000000000000000000
+#
+# # -- The plugins volume is an emptyDir re-populated on every start. To keep the files around
+# #    (or to drop them in manually), override it, e.g.:
+# # persistence:
+# #   plugins:
+# #     type: persistentVolumeClaim
+# #     accessMode: ReadWriteOnce
+# #     size: 100Mi
+
 podSecurityContext:
   fsGroup: 65534
   fsGroupChangePolicy: OnRootMismatch
