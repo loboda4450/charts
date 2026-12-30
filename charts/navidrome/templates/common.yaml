@@ -1,7 +1,8 @@
 {{/* Preprocess values and prepare config file */}}
 {{- define "navidrome.preprocess" -}}
 
-{{- $pluginsEnabled := not (empty .Values.plugins.items) }}
+{{- $pluginArgs := include "navidrome.pluginArgs" . | fromJsonArray }}
+{{- $pluginsEnabled := not (empty $pluginArgs) }}
 {{- $pluginsDir := "/plugins" }}
 {{- if $pluginsEnabled }}
   {{- $_ := set .Values "config" (.Values.config | default dict) }}
@@ -111,14 +112,26 @@ controllers:
           - |
             set -eu
             while [ "$#" -gt 0 ]; do
-              curl -fsSL --retry 3 -o "$PLUGINS_DIR/$2" "$1"
-              if [ -n "$3" ]; then
-                echo "$3  $PLUGINS_DIR/$2" | sha256sum -c -
+              dest="$PLUGINS_DIR/$2"
+              properties="$dest.properties"
+              want="$(printf 'url=%s\nsha256=%s' "$1" "$3")"
+              if [ -f "$dest" ] && [ -f "$properties" ] && [ "$(cat "$properties")" = "$want" ]; then
+                echo "$2 is up to date, skipping"
+              else
+                echo "Downloading $2"
+                rm -f "$properties"
+                curl -fsSL --retry 3 -o "$dest.tmp" "$1"
+                if [ -n "$3" ] && ! echo "$3  $dest.tmp" | sha256sum -c -; then
+                  rm -f "$dest.tmp"
+                  exit 1
+                fi
+                mv "$dest.tmp" "$dest"
+                echo "$want" > "$properties"
               fi
               shift 3
             done
           - sh
-          {{- range (include "navidrome.pluginArgs" . | fromJsonArray) }}
+          {{- range $pluginArgs }}
           - {{ . | quote }}
           {{- end }}
     {{- end }}
