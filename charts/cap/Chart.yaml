@@ -2,9 +2,9 @@ apiVersion: v2
 name: cap
 description: Privacy-first, self-hosted proof-of-work CAPTCHA (capd server)
 type: application
-version: 0.1.0
+version: 0.1.1
 # renovate: image=tiago2/cap
-appVersion: 4.3.0
+appVersion: 4.3.1
 kubeVersion: ">=1.22.0-0"
 dependencies:
   - name: common

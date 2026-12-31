@@ -11,7 +11,7 @@ image:
 # # -- image pull policy
   pullPolicy: IfNotPresent
 # # -- image tag
-  tag: 4.3.0@sha256:e230fdfba0d3d29213839b717fe1358a896e6c613d4c0ba5a749f60b6dc1b1ce
+  tag: 4.3.1@sha256:2ca1767cb37be56220974d5ee25ab2d0fecaccad652019c184a0ed18fe78ede3
 
 # # -- Port capd listens on
 port: 3000
