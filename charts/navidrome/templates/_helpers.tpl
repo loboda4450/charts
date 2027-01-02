@@ -22,21 +22,23 @@ Check for keys with ND_ prefix in .Values.config and fail if found
 {{- end -}}
 
 {{/*
-Validates plugin items and renders them as a flat list of "url name sha256" args for the init container
+Validates plugin items (a map of file name => settings) and renders them as a flat JSON list of
+"url name sha256" args for the init container. Entries with `enabled: false` are skipped.
 */}}
 {{- define "navidrome.pluginArgs" -}}
   {{- $args := list -}}
-  {{- range $i, $item := .Values.plugins.items -}}
-    {{- $url := required (printf "plugins.items[%d].url is required" $i) $item.url -}}
-    {{- $name := $item.name | default (base (urlParse $url).path) -}}
-    {{- if not (regexMatch "^[A-Za-z0-9._-]+\\.ndp$" $name) -}}
-      {{- fail (printf "plugins.items[%d]: name '%s' must be a plain file name ending with .ndp" $i $name) -}}
+  {{- range $name, $item := (.Values.plugins.items | default dict) -}}
+    {{- if ne (toString (dig "enabled" true $item)) "false" -}}
+      {{- if not (regexMatch "^[A-Za-z0-9._-]+\\.ndp$" $name) -}}
+        {{- fail (printf "plugins.items key '%s' must be a plain file name ending with .ndp" $name) -}}
+      {{- end -}}
+      {{- $url := required (printf "plugins.items.%s.url is required" $name) $item.url -}}
+      {{- $sha := $item.sha256 | default "" -}}
+      {{- if and $sha (not (regexMatch "^[A-Fa-f0-9]{64}$" $sha)) -}}
+        {{- fail (printf "plugins.items.%s.sha256 must be a 64 character hex string" $name) -}}
+      {{- end -}}
+      {{- $args = concat $args (list $url $name $sha) -}}
     {{- end -}}
-    {{- $sha := $item.sha256 | default "" -}}
-    {{- if and $sha (not (regexMatch "^[A-Fa-f0-9]{64}$" $sha)) -}}
-      {{- fail (printf "plugins.items[%d]: sha256 must be a 64 character hex string" $i) -}}
-    {{- end -}}
-    {{- $args = concat $args (list $url $name $sha) -}}
   {{- end -}}
   {{- toJson $args -}}
 {{- end -}}
